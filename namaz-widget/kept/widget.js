@@ -20,7 +20,8 @@ const prayers = (day, lat, lon) => {
   const ra = (((Math.atan2(cos(e) * sin(L), cos(L)) / rad) / 15) % 24 + 24) % 24, eqt = ((q / 15 - ra + 36) % 24) - 12, decl = Math.asin(sin(e) * sin(L)) / rad;
   const noon = 12 - lon / 15 - eqt, ang = c => Math.acos(c) / rad / 15, part = a => ang((-sin(a) - sin(lat) * sin(decl)) / (cos(lat) * cos(decl)));
   const A = Math.atan(1 / (1 + tan(Math.abs(lat - decl)))) / rad, asr = ang((sin(A) - sin(lat) * sin(decl)) / (cos(lat) * cos(decl)));
-  return [noon - part(18), noon - part(0.833), noon + 0.05, noon + asr, noon + part(0.833), noon + part(17)].map(h => day * DAY + h * 3600000);
+  // Diyanet tarzı ihtiyat dakikaları (İstanbul tablosuna göre): Güneş -7, Öğle +5, İkindi +4, Akşam +7. Her konumda aynı uygulanır.
+  return [noon - part(18), noon - part(0.833) - 7 / 60, noon + 5 / 60, noon + asr + 4 / 60, noon + part(0.833) + 7 / 60, noon + part(17)].map(h => day * DAY + h * 3600000);
 };
 const qibla = (lat, lon) => { const p1 = lat * rad, p2 = 21.4225 * rad, dl = (39.8262 - lon) * rad; return (Math.atan2(Math.sin(dl) * Math.cos(p2), Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl)) / rad + 360) % 360; };
 const COMPASS = ["K", "KD", "D", "GD", "G", "GB", "B", "KB"];
